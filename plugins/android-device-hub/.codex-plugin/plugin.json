@@ -1,0 +1,22 @@
+{
+  "name": "android-device-hub",
+  "version": "1.0.0",
+  "description": "Connect to the Android Device Hub MCP server supplied by the local Android CLI on macOS.",
+  "requires_local_executor": true,
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "onboardingSkill": "./skills/setup-android-device-hub/SKILL.md",
+  "interface": {
+    "displayName": "Android Device Hub",
+    "shortDescription": "在会话旁查看和操作本机的 Android 设备与模拟器",
+    "longDescription": "首次使用请发送「检查并设置 Android Device Hub 的运行环境」。引导会检查 Google Android CLI、Sidecars 和 ADB。准备好后，在新会话右侧选择「＋ → Android Device Hub」。",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/pepsi-wyl/android-development-tools-for-codex",
+    "supportURL": "https://github.com/pepsi-wyl/android-development-tools-for-codex/issues",
+    "brandColor": "#3DDC84",
+    "composerIcon": "./assets/device.svg",
+    "logo": "./assets/device.svg",
+    "screenshots": ["./assets/device-hub.png"],
+    "defaultPrompt": ["检查并设置 Android Device Hub 的运行环境", "打开 Android Device Hub", "在 Android Device Hub 中显示运行中的模拟器"]
+  }
+}
