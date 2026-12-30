@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "android-compose-preview": {
-      "command": "/bin/zsh",
+      "command": "node",
       "cwd": "./",
-      "args": ["-f", "./skills/setup-android-compose-preview/scripts/sidecar.zsh", "compose-preview", "serve"],
+      "args": ["./skills/setup-android-compose-preview/scripts/sidecar.cjs", "compose-preview", "serve"],
       "startup_timeout_sec": 30,
       "tool_timeout_sec": 360
     }

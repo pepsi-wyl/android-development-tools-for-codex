@@ -5,6 +5,8 @@ root=${0:A:h:h}
 hub="$root/plugins/android-device-hub/skills/setup-android-device-hub/scripts/sidecar.zsh"
 preview="$root/plugins/android-compose-preview/skills/setup-android-compose-preview/scripts/sidecar.zsh"
 cmp "$hub" "$preview"
+cmp "${hub:r}.cjs" "${preview:r}.cjs"
+node_bin=$(whence -p node)
 sandbox=$(/usr/bin/mktemp -d)
 trap '/bin/rm -rf -- "$sandbox"' EXIT
 export HOME="$sandbox/home with spaces"
@@ -12,12 +14,13 @@ export DEVICE_HUB_CLI_PATH="$HOME/.local/bin"
 export ANDROID_HOME="$HOME/Android SDK"
 export PATH="$DEVICE_HUB_CLI_PATH:/usr/bin:/bin"
 mkdir -p "$DEVICE_HUB_CLI_PATH"
+ln -s "$node_bin" "$DEVICE_HUB_CLI_PATH/node"
 cd "$sandbox"
 
 run_sidecar() {
   local script=$hub
   [[ $1 != compose-preview ]] || script=$preview
-  /bin/zsh -f "$script" "$@" >out 2>err
+  node "${script:r}.cjs" "$@" >out 2>err
 }
 expect_missing() {
   if run_sidecar "$1" serve; then print -u2 'Unexpected success'; exit 1; fi

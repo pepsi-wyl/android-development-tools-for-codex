@@ -4,3 +4,10 @@
 /.playwright-cli/
 __pycache__/
 *.pyc
+/.ci-codex/
+/tests/preview/.gradle/
+/tests/preview/.kotlin/
+/tests/preview/local.properties
+/tests/preview/**/build/
+/tests/preview/gradle/
+/tests/preview/gradlew*

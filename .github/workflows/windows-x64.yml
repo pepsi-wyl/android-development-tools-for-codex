@@ -1,0 +1,60 @@
+name: Windows x64 compatibility
+on:
+  push:
+    branches: [feature/windows-x64]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      CODEX_HOME: ${{ github.workspace }}\.ci-codex
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare Codex CLI and a workspace with non-ASCII characters
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm install -g @openai/codex@0.180.0 --no-fund --no-audit
+          if ($LASTEXITCODE) { throw "npm install failed" }
+          codex.cmd --version
+          if ($LASTEXITCODE) { throw "Codex CLI unavailable" }
+          $testRoot = Join-Path $env:RUNNER_TEMP '开发工具 Test'
+          New-Item -ItemType Directory -Path $testRoot | Out-Null
+          Copy-Item -Recurse -Force -Path .agents, plugins, scripts, Setup.cmd -Destination $testRoot
+          "ADT_ROOT=$testRoot" >> $env:GITHUB_ENV
+          "JAVA_HOME=$env:JAVA_HOME_17_X64" >> $env:GITHUB_ENV
+      - name: Test selective installs, Android CLI, ADB and MCP panels
+        shell: pwsh
+        run: ./tests/windows.ps1
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.0'
+          cache-disabled: true
+      - name: Render a real Compose preview without an emulator
+        shell: pwsh
+        run: |
+          gradle -p tests/preview --no-configuration-cache wrapper --gradle-version 9.7.0
+          if ($LASTEXITCODE) { throw "Wrapper setup failed" }
+          python tests/mcp_smoke.py --component compose-preview --plugin "$env:PREVIEW_PLUGIN" --project-dir tests/preview --fqn dev.androidtools.smoke.SmokeKt.GreetingPreview
+      - name: Save test render
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-compose-preview
+          path: tests/preview/build/compose-preview/**/*.png
+          if-no-files-found: error
+          retention-days: 7

@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "android-device-hub": {
-      "command": "/bin/zsh",
+      "command": "node",
       "cwd": "./",
-      "args": ["-f", "./skills/setup-android-device-hub/scripts/sidecar.zsh", "device-hub", "serve"],
+      "args": ["./skills/setup-android-device-hub/scripts/sidecar.cjs", "device-hub", "serve"],
       "startup_timeout_sec": 30
     }
   }

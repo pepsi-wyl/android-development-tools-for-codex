@@ -9,7 +9,8 @@ import re
 import struct
 import subprocess
 import time
-import signal
+import queue
+import threading
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--component", choices=["device-hub", "compose-preview"], default="device-hub")
@@ -30,7 +31,20 @@ options.plugin = options.plugin or Path(__file__).resolve().parents[1] / "plugin
 server = json.loads((options.plugin / ".mcp.json").read_text())["mcpServers"][name]
 seq = itertools.count(1)
 proc = subprocess.Popen([server["command"], *server["args"]], cwd=options.plugin / server["cwd"],
-                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+lines = queue.Queue()
+
+
+def read_stdout():
+    try:
+        for line in proc.stdout:
+            lines.put(line)
+    finally:
+        lines.put(None)
+
+
+threading.Thread(target=read_stdout, daemon=True).start()
+deadline = time.monotonic() + (360 if options.project_dir else 60)
 
 
 def rpc(method, params, notify=False):
@@ -41,13 +55,18 @@ def rpc(method, params, notify=False):
     proc.stdin.flush()
     if notify:
         return
-    while line := proc.stdout.readline():
+    while True:
+        try:
+            line = lines.get(timeout=max(0, deadline - time.monotonic()))
+        except queue.Empty as exc:
+            raise TimeoutError(f"MCP timeout: {method}") from exc
+        if line is None:
+            raise RuntimeError("MCP server exited before it replied")
         message = json.loads(line)  # reject installer progress on the protocol channel
         if message.get("id") == request["id"]:
             if "error" in message or message["result"].get("isError"):
                 raise RuntimeError(f"{method} failed: {str(message.get('error') or message['result'].get('content'))[:500]}")
             return message["result"]
-    raise RuntimeError("MCP server exited before it replied")
 
 
 def mirror(action, **kwargs):
@@ -77,10 +96,6 @@ def check_video(serial):
         rpc("tools/call", dict(name="device_mirror", arguments=dict(action="close", session=session)))
 
 
-def timed_out(*_):
-    raise TimeoutError("MCP timeout")
-
-
 def check_render():
     arguments = dict(project_dir=os.fspath(options.project_dir.resolve()), reference=options.reference,
                      fqns=[options.fqn], build_args=["--no-configuration-cache"])
@@ -91,8 +106,12 @@ def check_render():
         item = next((p for p in result["previews"] if p["fqn"] == options.fqn), None)
         if not item or item.get("error"):
             raise RuntimeError(str(item or "Requested preview missing")[:700])
-        if item.get("images"):
-            print(f"PASS · {item['fqn']} · {item['status']} · {str(item['images'][0])[:450]}")
+        if item["status"] == "completed" and item.get("images"):
+            image = Path(item["images"][0]["path"])
+            with image.open("rb") as data:
+                if data.read(8) != b"\x89PNG\r\n\x1a\n":
+                    raise RuntimeError("Preview did not return a PNG")
+            print(f"PASS · {item['fqn']} · {item['status']} · PNG {image.stat().st_size} bytes")
             return
         if item["status"] not in {"queued", "rendering", "building"}:
             raise RuntimeError(f"Unexpected preview state: {item['status']}")
@@ -100,8 +119,6 @@ def check_render():
         result = rpc("tools/call", dict(name="preview_state", arguments={}))["structuredContent"]
 
 
-signal.signal(signal.SIGALRM, timed_out)
-signal.alarm(360 if options.project_dir else 60)
 try:
     rpc("initialize", dict(protocolVersion="2025-11-25",
                            capabilities={"extensions": {"io.modelcontextprotocol/ui": {
@@ -123,7 +140,6 @@ try:
     if options.emulator:
         check_video(options.emulator)
 finally:
-    signal.alarm(0)
     proc.stdin.close()
     try:
         proc.wait(timeout=5)

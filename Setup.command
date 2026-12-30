@@ -48,9 +48,16 @@ if (( hub )); then packages+=(android-device-hub); fi
 if (( preview )); then packages+=(android-compose-preview); fi
 component=${packages[1]#android-}
 if (( hub && preview )); then component=all; fi
-launcher="$root/plugins/$packages[1]/skills/setup-$packages[1]/scripts/sidecar.zsh"
+launcher="$root/plugins/$packages[1]/skills/setup-$packages[1]/scripts/sidecar.cjs"
 [[ -r $launcher ]] || die '找不到引导脚本，请保留完整项目目录。'
-if (( check )); then exec /bin/zsh -f "$launcher" "$component" doctor; fi
+node_bin=$(whence -p node) || node_bin=''
+if [[ ! -x $node_bin ]]; then
+  for candidate in /opt/homebrew/bin/node /usr/local/bin/node /Applications/ChatGPT.app/Contents/Resources/node; do
+    if [[ -x $candidate ]]; then node_bin=$candidate; break; fi
+  done
+fi
+[[ -x $node_bin ]] || die '需要 Node.js 22 或更新版本。请确保 Codex 可以从 PATH 找到 node。'
+if (( check )); then exec "$node_bin" "$launcher" "$component" doctor; fi
 
 # Prefer the CLI from the current shell. Finder may not have a Node/NVM PATH.
 client=$(whence -p codex) || client=''
@@ -73,7 +80,7 @@ if (( ! yes )); then
   [[ $answer == [yY] || $answer == [yY][eE][sS] ]] || { print '已取消。'; exit 0; }
 fi
 
-/bin/zsh -f "$launcher" "$component" setup --yes || die '环境准备失败，尚未注册插件。'
+"$node_bin" "$launcher" "$component" setup --yes || die '环境准备失败，尚未注册插件。'
 "$client" plugin marketplace add "$root" || die '添加本地插件源失败，请核对 Codex 版本及同名插件源路径。'
 for name in "${packages[@]}"; do
   "$client" plugin add "$name@$marketplace" || die "安装 $name 失败。已完成的组件会保留，可重新选择失败的组件安装。"
