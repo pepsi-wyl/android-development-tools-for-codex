@@ -73,8 +73,8 @@ try:
             service = next((s for s in status["data"] if s["name"] == server), None)
             if service and entry in service["tools"]:
                 break
-            if time.monotonic() >= deadline:
-                runtime = service.get("runtimeStatus") if service else "missing"
+            runtime = service.get("runtimeStatus") if service else "missing"
+            if runtime == "failed" or time.monotonic() >= deadline:
                 raise RuntimeError(f"Missing {entry} on {server}: {runtime}")
             time.sleep(2)
         if not service or service.get("pluginId") != server + "@android-development-tools":

@@ -4,6 +4,10 @@
       "command": "node",
       "cwd": "./",
       "args": ["./skills/setup-android-device-hub/scripts/sidecar.cjs", "device-hub", "serve"],
+      "env_vars": [
+        "ANDROID_HOME", "ANDROID_SDK_ROOT", "ANDROID_USER_HOME",
+        "ANDROID_AVD_HOME", "ANDROID_EMULATOR_HOME", "DEVICE_HUB_CLI_PATH"
+      ],
       "startup_timeout_sec": 30
     }
   }

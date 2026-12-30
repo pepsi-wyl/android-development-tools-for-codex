@@ -24,6 +24,8 @@
 
 ## 设备列表为空
 
+如果终端中 ADB 正常、Codex 中却提示缺少 Platform Tools，请核对启动 Codex 的环境是否设置了正确的 `ANDROID_HOME`。插件会把 SDK 路径传给 Google CLI。修改用户环境变量后需完全退出再启动 Codex，已打开的进程不会自动收到新值。
+
 通过 `android info sdk` 确认当前 SDK，再检查该 SDK 的 `platform-tools/adb`。如果 ADB 已在 PATH 中，可直接运行 `adb devices -l`。设备状态为 `unauthorized` 时，需要在设备上核对并允许调试。没有物理设备时，可启动已有 AVD。插件不会自动创建 AVD 或安装系统镜像。
 
 启动独立的 `android device hub` 与准备插件依赖是两个流程。插件使用 `android packs fetch sidecars` 获取资源包，并通过 `android sidecar mcp device-hub` 启动。
