@@ -6,10 +6,21 @@
 | --- | --- | --- |
 | 添加市场失败 | Source 是否指向仓库根目录，是否能读取仓库 | 检查网络和工作区策略。私有仓库需要相应访问权限。不要填 ZIP 链接 |
 | 只显示一个插件 | 是否选中了正确的插件市场，是否设置了 Sparse paths | 清空稀疏路径限制，确认仓库根目录下有 `.agents/plugins/marketplace.json` 和两个插件目录 |
-| 标签缺失或提示 `unknown MCP server` | 会话是否早于安装时间 | 先按 ⌘N 新建本地会话，再打开右侧「＋」。仍无效时检查安装状态和依赖 |
-| 找不到专用「设置」按钮 | 相关技能是否已启用 | 在本地会话发送[设置指令](INSTALL.md#github)。已有源码时也可运行 `./Setup.command --all --check` |
+| 标签缺失或提示 `unknown MCP server` | 会话是否早于安装时间 | 先按 Ctrl+N（Mac 上按 ⌘N）新建本地会话，再打开右侧「＋」。仍无效时检查安装状态和依赖 |
+| 找不到专用「设置」按钮 | 相关技能是否已启用 | 在本地会话发送[设置指令](INSTALL.md#github)。也可在源码根目录运行 `.\Setup.cmd --all --check`（Mac 上用 `./Setup.command --all --check`） |
+| 提示找不到 node | 在运行 Codex 的同一系统执行 `node --version` | 安装 Node.js 22 或更高版本，并完全退出后重开 Codex。Windows 请选择 x64 版 |
 | 检查 CLI 时提示权限或缓存锁错误 | Android CLI 是否能访问自己的缓存目录 | 核对权限提示，在普通终端中运行相同检查。不要把锁错误当成缺少软件 |
 | CLI 找不到子命令 | `android sidecar mcp --help` 是否列出所选工具 | 更新 [Google Android CLI](https://developer.android.com/tools/agents/android-cli/download)。检查 PATH 中是否误用了旧版 SDK 的 `tools/android` |
+
+## Windows x64
+
+在原生 Windows 会话中操作，使用 Windows 路径。用 PowerShell 执行 `Get-Command node.exe, codex.exe, codex.cmd, android.exe -ErrorAction SilentlyContinue` 确认路径。安装器还会查找 `%USERPROFILE%\AppData\AndroidCLI\android.exe`，该位置可能不在系统 PATH 中。可以直接运行以下命令核实用户级安装。
+
+```powershell
+& "$env:USERPROFILE\AppData\AndroidCLI\android.exe" sidecar mcp --help
+```
+
+若签名检查失败，请检查联网状态、系统时间和系统自带的 PowerShell 安全模块，也可使用 [Google 官方安装方式](https://developer.android.com/tools/agents/android-cli/download) 安装后重试。不要跳过签名校验。USB 真机需按设备厂商要求安装驱动，并在手机上确认调试授权。
 
 ## 设备列表为空
 

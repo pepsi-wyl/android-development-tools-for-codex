@@ -9,7 +9,13 @@
 | [Android Device Hub](../plugins/android-device-hub/.mcp.json) | `android sidecar mcp device-hub` | `device_hub_show` |
 | [Android Compose Preview](../plugins/android-compose-preview/.mcp.json) | `android sidecar mcp compose-preview` | `preview_state` |
 
-插件分别缓存，所以各自携带同一份 `scripts/sidecar.zsh`。修改共享脚本后同步两份，递增相关插件版本，并测试安装器。`doctor` 检测启动环境，`setup` 准备依赖，`serve` 检查后将进程交给 Google CLI。安装进度应与 MCP 标准输出分离。
+插件分别缓存，所以各自带有 `scripts/sidecar.cjs` 和 macOS 的 `scripts/sidecar.zsh`。修改共享入口后同步两份，递增插件版本并测试安装器。Node.js 22 及以上负责跨平台启动，不安装 npm 依赖。`doctor` 检测启动环境，`setup` 准备依赖，`serve` 检查后将标准输入输出直接交给 Google CLI。安装进度不得混入 MCP 通信。
+
+## Windows x64 验证
+
+测试分支上的 [GitHub Actions](../.github/workflows/windows-x64.yml) 使用 Windows Server 2025 x64。通过临时 Codex 用户目录和带有空格、中文的源码目录，测试缺失依赖、组件选装、重复执行、ADB 服务、Codex 入口和实际预览渲染。使用 [测试工程](../tests/preview) 无需连接手机。成功后可在作业的 Artifacts 查看预览 PNG。
+
+这项测试没有启动 Windows 图形桌面。人工验收时请使用 Windows x64 的本地会话，在右侧「＋」分别打开两个插件，确认实际连接的设备能返回画面、点击和滑动生效。用可信的 Compose 项目渲染一个组件，再保存一次修改并检查重新渲染的结果。
 
 ## 离线验证
 

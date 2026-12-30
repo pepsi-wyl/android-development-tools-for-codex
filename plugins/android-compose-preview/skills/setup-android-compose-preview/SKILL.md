@@ -1,11 +1,13 @@
 ---
 name: setup-android-compose-preview
-description: 设置 macOS 版 Android Compose Preview，排查预览空白或在 Codex 里用 Google MCP 渲染、重渲染 Jetpack Compose 的 @Preview。
+description: 在 macOS 或原生 Windows x64 上设置 Android Compose Preview，排查预览空白或在 Codex 里用 Google MCP 渲染、重渲染 Jetpack Compose 的 @Preview。
 ---
 
 ## 初始设置
 
-以本技能目录为基准，运行 `/bin/zsh -f "<本技能目录>/scripts/sidecar.zsh" compose-preview doctor`。CLI 缓存锁被沙箱阻止时，说明原因并用所需权限重试。缺少依赖时说明下载项和位置，仅在用户要求安装或补齐依赖后执行 `/bin/zsh -f "<本技能目录>/scripts/sidecar.zsh" compose-preview setup --yes`。只设置预览时不安装 Device Hub、ADB 或模拟器。确认已就绪后调用 `preview_state`。旧会话找不到新工具时，建议用 ⌘N 新建本地会话。
+以本技能目录为基准，检查 `node --version`（建议 22 或更高版本），运行 `node "<本技能目录>/scripts/sidecar.cjs" compose-preview doctor`。Windows 请使用原生 PowerShell。若 CLI 缓存锁被沙箱阻止，说明原因并用所需权限重试。缺少依赖时说明下载项和位置，仅在用户要求安装或补齐依赖后执行 `node "<本技能目录>/scripts/sidecar.cjs" compose-preview setup --yes`。签名验证失败时停止安装。只设置预览时不安装 Device Hub、ADB 或模拟器。
+
+确认已就绪后调用 `preview_state`。旧会话找不到新工具时，建议新建本地会话（Windows 按 Ctrl+N，Mac 按 ⌘N）。
 
 ## 显示预览
 

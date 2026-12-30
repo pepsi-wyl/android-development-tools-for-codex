@@ -2,12 +2,14 @@
 
 [返回首页](../README.md) · [旧版迁移](MIGRATION.md) · [故障排查](TROUBLESHOOTING.md)
 
-同一台 Mac 选择一种安装方式即可。通过 GitHub 获取更新，选[方式一](#github)。已有源码、ZIP 或希望在终端选择组件，选[方式二](#local)。如果装过 `device-hub-local`，先看[旧版迁移](MIGRATION.md)。
+同一台电脑选择一种安装方式即可。通过 GitHub 获取更新，选[方式一](#github)。已有源码、ZIP 或希望在终端选择组件，选[方式二](#local)。如果装过 `device-hub-local`，先看[旧版迁移](MIGRATION.md)。
 
 ## 安装前
 
 - 在支持本地插件的 Codex 桌面端使用本地会话。工作区管理员可能限制自定义插件源。
-- 安装或更新时需要访问相应的下载源。安装器优先复用现有工具。未安装 Google Android CLI 时会下载适配 Mac 架构的启动器、验证签名，安装到 `~/.local/bin/android`。不会使用 `sudo`，不会覆盖已有启动器或修改 shell 配置。
+- 本分支需要 Node.js 22 或更高版本。执行 `node --version` 核对。如果找不到它，从 [Node.js](https://nodejs.org/) 安装 LTS 并重启 Codex。Windows 使用 x64 版本、原生 PowerShell 和 Windows 路径。WSL、Windows ARM64 暂不支持。
+- 本地安装器需要能执行 `codex --version`。PowerShell 若选择了受限的 npm 脚本，可用 `codex.cmd --version` 核对。通过桌面端添加 GitHub 市场可省去单独执行 Codex CLI 的步骤。
+- 安装器优先复用现有工具。缺少 Google Android CLI 时会下载并验证 Google 签名。Windows 安装到 `%USERPROFILE%\AppData\AndroidCLI\android.exe`，macOS 安装到 `~/.local/bin/android`。不覆盖已有启动器，不改系统 PATH。Windows 的签名验证需要系统自带的 Windows PowerShell 和 curl.exe。
 - 请核对[下载来源](https://developer.android.com/tools/agents/android-cli/download)与 [Android SDK 条款](https://developer.android.com/studio/terms)。只对可信项目执行构建，只操作自己有权使用的设备。
 
 <a id="github"></a>
@@ -20,7 +22,7 @@
 | 输入框 | 填写内容 |
 | --- | --- |
 | Source | `pepsi-wyl/android-development-tools-for-codex`，也可粘贴本仓库的 HTTPS 地址 |
-| Git ref | 留空以跟随默认分支，或填写 `v1.0.0` 固定到首个正式版 |
+| Git ref | Windows 测试版填写 `feature/windows-x64`。默认分支和 `v1.0.0` 只提供 macOS 稳定版 |
 | Sparse paths | 留空，确保同时获取市场清单、插件、技能和图片 |
 
 点击 **添加市场**。不要将单个插件子目录、`marketplace.json` 文件或 ZIP 下载链接填进 Source。市场名用于添加后的查找，不能代替仓库地址。
@@ -32,7 +34,7 @@
 如果客户端没有添加市场的按钮，可在终端使用下列命令。第一行只需执行一次，后两行按需选择。
 
 ```sh
-codex plugin marketplace add pepsi-wyl/android-development-tools-for-codex
+codex plugin marketplace add pepsi-wyl/android-development-tools-for-codex --ref feature/windows-x64
 codex plugin add android-device-hub@android-development-tools
 codex plugin add android-compose-preview@android-development-tools
 ```
@@ -51,10 +53,10 @@ codex plugin add android-compose-preview@android-development-tools
 <a id="local"></a>
 ## 方式二 · 从源码目录或 ZIP 安装
 
-打开 [v1.0.0 发布页](https://github.com/pepsi-wyl/android-development-tools-for-codex/releases/tag/v1.0.0)，选择 `Android-Development-Tools-for-Codex-1.0.0.zip`。如需校验，同时下载 `SHA256SUMS.txt` 到同一目录，在该目录执行 `shasum -a 256 -c SHA256SUMS.txt`，确认输出为 `OK`。
+通过 [测试分支源码](https://github.com/pepsi-wyl/android-development-tools-for-codex/tree/feature/windows-x64) 的 **Code → Download ZIP** 获取测试版。请先检查所下载的脚本。注意 GitHub 的分支快照会随提交变化。
 
-1. 解压后把项目放在打算长期保留的位置。目录中应同时有 `Setup.command`、`plugins/` 和隐藏的 `.agents/`。Codex 将把这个目录登记为本地源。
-2. 双击 `Setup.command`。如果终端无法找到 Codex，请在能够运行 `codex --version` 的终端里进入项目根目录，执行 `/bin/zsh -f ./Setup.command`。
+1. 解压后把项目放在打算长期保留的位置。保留 `plugins/`、`scripts/` 和隐藏的 `.agents/`。Codex 将把这个目录登记为本地源。
+2. 在 Windows 双击 `Setup.cmd` 或在项目根目录的 PowerShell 中执行 `.\Setup.cmd`。macOS 双击 `Setup.command` 或使用 `/bin/zsh -f ./Setup.command`。
 3. 选择组件，核对插件名、路径与下载范围。输入 `y` 并回车继续。确认提示处直接回车会取消。
 
 ```text
@@ -70,6 +72,17 @@ Android Development Tools for Codex
 
 偏好命令行时，在项目根目录任选一行。`--check` 只检查启动依赖，不安装插件或构建项目。确认过下载范围后，可以用 `--yes` 跳过安装询问。
 
+**Windows PowerShell**
+
+```powershell
+.\Setup.cmd device-hub
+.\Setup.cmd compose-preview
+.\Setup.cmd --all
+.\Setup.cmd --all --check
+```
+
+**macOS**
+
 ```sh
 ./Setup.command device-hub
 ./Setup.command compose-preview
@@ -82,7 +95,7 @@ Android Development Tools for Codex
 <a id="verify"></a>
 ## 首次验证
 
-按 **⌘N** 新建本地会话，打开右侧 **＋**。只安装一个组件时，只需验证对应的标签。
+按 **Ctrl+N**（Mac 上按 **⌘N**）新建本地会话，打开右侧 **＋**。只安装一个组件时，只需验证对应的标签。
 
 ### Android Device Hub
 
@@ -111,7 +124,7 @@ Android Development Tools for Codex
 codex plugin list --marketplace android-development-tools --json
 ```
 
-**更新 GitHub 源**　先刷新市场，再按需重新安装目标插件。如果使用本地源，请先更新本地目录，再运行 `Setup.command`。
+**更新 GitHub 源**　先刷新市场，再按需重新安装目标插件。如果使用本地源，请先更新本地目录，再运行系统对应的安装器。
 
 ```sh
 codex plugin marketplace upgrade android-development-tools
