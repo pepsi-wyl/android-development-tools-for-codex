@@ -19,16 +19,18 @@ jobs:
       PYTHONUTF8: '1'
       CODEX_HOME: ${{ github.workspace }}\.ci-codex
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Prepare Codex CLI and a workspace with non-ASCII characters
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path $env:CODEX_HOME -Force | Out-Null
           npm install -g @openai/codex@0.180.0 --no-fund --no-audit
           if ($LASTEXITCODE) { throw "npm install failed" }
           codex.cmd --version
@@ -52,7 +54,7 @@ jobs:
           if ($LASTEXITCODE) { throw "Wrapper setup failed" }
           python tests/mcp_smoke.py --component compose-preview --plugin "$env:PREVIEW_PLUGIN" --project-dir tests/preview --fqn dev.androidtools.smoke.SmokeKt.GreetingPreview
       - name: Save test render
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: windows-compose-preview
           path: tests/preview/build/compose-preview/**/*.png

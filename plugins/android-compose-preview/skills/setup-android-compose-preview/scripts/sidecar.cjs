@@ -51,12 +51,19 @@ function windowsCliSetup() {
       '--proto-redir', '=https', '--retry', '2', '--max-time', '180',
       'https://dl.google.com/android/cli/latest/windows_x86_64/android.exe', '-o', file],
       { stdio: ['ignore', 2, 2] }), '下载 Android CLI');
-    const verify = "$ErrorActionPreference='Stop'; $s=Get-AuthenticodeSignature -LiteralPath $env:ANDROID_TOOLS_DOWNLOAD; " +
+    // A child launched by pwsh can inherit PSModulePath entries for another engine.
+    // Bind both the module and the cmdlet to Windows PowerShell's own installation.
+    const verify = "$ErrorActionPreference='Stop'; " +
+      'Import-Module -Name "$PSHOME\\Modules\\Microsoft.PowerShell.Security\\Microsoft.PowerShell.Security.psd1"; ' +
+      '$s=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $env:ANDROID_TOOLS_DOWNLOAD; ' +
       "if ($s.Status -ne 'Valid' -or $s.SignerCertificate.GetNameInfo('SimpleName',$false) -ne 'Google LLC') " +
       "{throw 'Expected a valid Google LLC signature. Check the network or install Google.AndroidCLI with WinGet.'}";
-    check(spawnSync(path.join(sys, 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+    const psDir = path.join(sys, 'WindowsPowerShell', 'v1.0');
+    const env = { ...process.env, ANDROID_TOOLS_DOWNLOAD: file };
+    env.PSModulePath = path.join(psDir, 'Modules');
+    check(spawnSync(path.join(psDir, 'powershell.exe'),
       ['-NoProfile', '-NonInteractive', '-Command', verify],
-      {env:{...process.env, ANDROID_TOOLS_DOWNLOAD:file}, stdio:['ignore',2,2]}), '签名验证');
+      {env, stdio:['ignore',2,2]}), '签名验证');
     fs.copyFileSync(file, dest, fs.constants.COPYFILE_EXCL);
   } finally {
     fs.rmSync(tmp, {recursive:true, force:true});
