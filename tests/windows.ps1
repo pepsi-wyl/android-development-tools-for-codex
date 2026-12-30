@@ -60,6 +60,7 @@ try {
 Test-Install -Components '--all' -Expected 2
 python tests/mcp_smoke.py --component device-hub --plugin $hub
 if ($LASTEXITCODE) { throw 'Device Hub protocol failure' }
+$env:RUST_LOG = 'warn,codex_rmcp_client=info'
 python tests/codex_smoke.py
 if ($LASTEXITCODE) { throw 'Codex did not discover the installed MCP tools' }
 "PREVIEW_PLUGIN=$preview" >> $env:GITHUB_ENV
